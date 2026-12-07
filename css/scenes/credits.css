@@ -1,0 +1,99 @@
+/* css/scenes/credits.css · scene `credits`: papan cast & crew.
+   --credits-bottom = ruang untuk dock di bawah; sesuaikan kalau dock-mu lebih tinggi/rendah. */
+.scene--credits { --credits-bottom: 214px; }
+
+.credits-stage {
+  position: fixed;
+  left: 0; right: 0;
+  top: max(calc(var(--chrome-h, 48px) + 16px), 16vh);
+  top: max(calc(var(--chrome-h, 48px) + 16px), 16dvh);
+  bottom: var(--credits-bottom);
+  display: flex;
+  justify-content: center;
+  padding: 0 clamp(16px, 5vw, 48px);
+  pointer-events: none;
+}
+.credits-window {
+  position: relative;
+  width: min(100%, 520px);
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgba(var(--rgb-midnight, 11, 13, 27), 0.82);
+  border: 1px solid rgba(var(--rgb-wick, 255, 241, 214), 0.16);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+  -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+          mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-user-select: none; user-select: none;
+}
+.credits-window:focus-visible { outline: 2px solid rgb(var(--rgb-wick, 255, 241, 214)); outline-offset: 3px; }
+.credits-track {
+  padding: 20px 22px 40px;
+  text-align: center;
+  color: rgb(var(--rgb-wick, 255, 241, 214));
+  will-change: transform;
+}
+.credits-title {
+  margin: 0;
+  font-family: var(--font-script, 'Courier Prime', monospace);
+  font-weight: 700;
+  font-size: var(--step-2, 1.6rem);
+  line-height: 1.15;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.credits-sub {
+  margin: 8px 0 32px;
+  font-family: var(--font-script, 'Courier Prime', monospace);
+  font-style: italic;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+.credits-list { margin: 0; }
+.credits-row { margin: 0 0 22px; }
+.credits-role {
+  font-family: var(--font-script, 'Courier Prime', monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+.credits-name {
+  margin: 4px 0 0;
+  font-family: var(--font-hand, 'Shantell Sans', sans-serif);
+  font-weight: 700;
+  font-size: var(--step-1, 1.2rem);
+  line-height: 1.25;
+}
+.credits-foot {
+  margin: 36px 0 0;
+  font-family: var(--font-script, 'Courier Prime', monospace);
+  font-style: italic;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  opacity: 0.7;
+}
+.credits-end {
+  margin: 28px 0 0;
+  font-family: var(--font-hand, 'Shantell Sans', sans-serif);
+  font-weight: 700;
+  font-size: var(--step-3, 2rem);
+  letter-spacing: 0.2em;
+  color: var(--c-surprise, rgb(var(--rgb-wick, 255, 241, 214)));
+}
+
+/* reduced motion (atau tanpa WAAPI): daftar statis, digulir sendiri */
+.credits-window.is-static {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-mask-image: none; mask-image: none;
+}
+.credits-window.is-static .credits-track { transform: none !important; will-change: auto; }
+
+/* ponsel landscape: dock jadi kolom di kanan */
+@media (orientation: landscape) and (max-height: 500px) {
+  .credits-stage { top: calc(var(--chrome-h, 48px) + 8px); bottom: 12px; right: min(44vw, 320px); }
+}
+@media (min-width: 760px) { .scene--credits { --credits-bottom: 230px; } }

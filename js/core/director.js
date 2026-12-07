@@ -2,7 +2,7 @@
    Scenes, transitions (dip / cut / recede), the slate, error isolation and the failsafe tape. */
 (function (BDAY) {
   'use strict';
-  var SCENES = ['dark', 'record', 'projector', 'cake', 'peak', 'card', 'curtain'];
+  var SCENES = ['dark', 'record', 'projector', 'cake', 'peak', 'card', 'credits', 'guestbook', 'curtain'];
   var ENTRY = {
     dark: { action: 'replay', label: 'curtain.replay', via: 'dip' },
     record: { action: 'play-record', label: 'dark.playRecord', via: 'dip' },
@@ -10,11 +10,13 @@
     cake: { action: 'bring-cake', label: 'projector.bringCake', via: 'dip' },
     peak: { action: 'blow', label: 'cake.hold', via: 'cut' },
     card: { action: 'open-card', label: 'peak.openCard', via: 'recede' },
+    credits: { action: 'lights-off', label: 'card.lightsOff', via: 'cut' },
+    guestbook: { action: 'credits-next', label: 'card.next', via: 'cut' },
     curtain: { action: 'lights-off', label: 'card.lightsOff', via: 'cut' }
   };
   var PHASES = { dark: ['ready', 'locked', 'lighting', 'lit'], record: ['spinning', 'ready'], projector: ['slide-0'],
     cake: ['unlit', 'match', 'lit', 'wish', 'listening', 'blowing', 'out'],
-    peak: ['blackout', 'sing', 'writing', 'lit', 'settled', 'encore'], card: ['card-1'], curtain: ['fading', 'ghost'] };
+    peak: ['blackout', 'sing', 'writing', 'lit', 'settled', 'encore'], card: ['card-1'], credits: ['roll', 'end'], guestbook: ['pick', 'stamped'], curtain: ['fading', 'ghost'] };
   var KEYS = { projector: { next: 'next-photo', prev: 'prev-photo' }, card: { next: 'next-card', prev: 'prev-card', space: 'next-card' } };
   var defs = {}, placeholders = {}, ctxs = {}, shots = {}, cur = null, curPhase = null, running = null, isBusy = false;
   var started = false, crashId = null, stageEl = null, uiLayerEl = null;
@@ -322,7 +324,7 @@
       setBusy(true);
       var exitP = from ? leave(from, 'cake', 'dip') : Promise.resolve();
       await BDAY.room.dim(true);
-      resetAll(['peak', 'card', 'curtain'], 'relight');
+      resetAll(['peak', 'card', 'credits', 'guestbook', 'curtain'], 'relight');
       BDAY.fx.clear();
       BDAY.audio.hush(0);
       BDAY.emit('reset', { kind: 'relight' });
