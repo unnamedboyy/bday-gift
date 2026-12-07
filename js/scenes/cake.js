@@ -19,9 +19,9 @@
   var C = null, U = null, S = null;              // ctx, BDAY.util, BDAY.util.svg
   var R = {};                                    // elements
   var cands = [], N = 0, nLit = 0, digits = 'none';
-  var gone = false, struck = false, done = false, offerMic = false;
+  var gone = false, struck = false, done = false;
   var queue = [], cur = -1, qtok = 0, homeId = 0, idleTok = 0, longerId = 0, outTok = 0;
-  var holder = null, kHold = 0, kMic = 0, lastK = 0, back = 'wish', leaning = false;
+  var holder = null, kHold = 0, lastK = 0, back = 'wish', leaning = false;
   var carry = { id: null, sx: 0, sy: 0, moved: false, onCake: false };
   var G = { w: 0, h: 0, u: 1, mbW: 88, mbH: 64, artW: 88, held: { x: 0, y: 0 }, lying: { x: 0, y: 0 } };
   var mT = { x: 0, y: 0 }, fitM = 0;
@@ -258,7 +258,7 @@
   }
   function setState() { BDAY.state.candles = { lit: nLit, total: N, out: gone }; }
 
-  /* ---- flames: grow 0 → 1.3 → 1 on catching, scale to 0 going out; lean and shrink while she blows ---- */
+  /* ---- flames: grow 0 → 1.3 → 1 on catching, scale to 0 going out; lean and shrink while blown ---- */
   function stopAnims(el) {
     if (!el || !el.getAnimations) return;
     try { el.getAnimations().forEach(function (a) { a.cancel(); }); } catch (e) { /* ignore */ }
@@ -291,7 +291,7 @@
     applyLean();
   }
   function applyLean() {
-    var k = reduced() ? 0 : Math.max(kHold, kMic), on = k > 0.04;
+    var k = reduced() ? 0 : kHold, on = k > 0.04;
     if (on !== leaning) { leaning = on; R.slot.classList.toggle('is-blowing', on); }
     cands.forEach(function (c) {
       c.flame.lean.style.transform = k > 0.002 ? 'rotate(' + f(14 * k * c.dir) + 'deg) scale(' + (1 - 0.4 * k).toFixed(3) + ')' : '';
@@ -301,7 +301,7 @@
   /* ---- fit: the table shot is a centred column (the sign, then the table) above the dock's reserve. Where the
      column is taller than its box (laptop heights: the sign keeps its full cap) the overflow would push
      the table lip down under the dock's words; so the table rides up into the sign's reflection by
-     exactly that overflow instead. Nothing changes where the column fits (every S1 size). */
+     exactly that overflow instead. Nothing changes where the column fits (every S1 size). ---- */
   function fit() {
     var shot = C.shot('table'), sign = shot && shot.querySelector('.shot-table__sign');
     if (!shot || !shot.clientHeight || !R.slot.offsetHeight) return;
@@ -417,7 +417,6 @@
     line(R.wish, 'cake.wish', null, quiet);
   }
   function focusEl(el) { try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) { /* ignore */ } } }
-  function focusHold() { focusEl(!R.hold.hidden ? R.hold : C.ui); }
   function nextUnlit(from) {
     for (var k = 1; k <= cands.length; k++) {
       var c = cands[(from + k + cands.length) % cands.length];
@@ -553,7 +552,7 @@
     C.after(1200, function () { wish(false); });
   }
 
-  /* ---- the wish: push in, chrome at 50 %, the song hushes; 2.5 s later the hold tape (and the mic) ---- */
+  /* ---- the wish: push in, chrome at 50 %, the song hushes; 2.5 s later the hold tape ---- */
   function wish(fromEntry) {
     C.phase('wish');
     back = 'wish';
@@ -561,16 +560,10 @@
     BDAY.ui.chrome.mode('dim');
     if (fromEntry) BDAY.audio.hush(0); else BDAY.audio.hush(3000, { cut: 'start' });
     wishLine(false);
-    offerMic = BDAY.mic.available();
     R.holdSlot.hidden = false;
-    R.micSlot.hidden = !offerMic;
     C.after(2500, function () {
       if (gone) return;
       BDAY.ui.show(R.hold, { focus: true });
-      if (offerMic && BDAY.mic.available()) {
-        BDAY.ui.show(R.mic);
-        if (BDAY.ui.text(R.micNote, 'cake.micNote')) BDAY.ui.show(R.micNote);
-      }
     });
   }
   function longer() {
@@ -585,10 +578,10 @@
   function blowOut() {
     if (gone || !C.isCurrent()) return;
     gone = true;
-    BDAY.mic.stop();
     if (longerId) { C.cancel(longerId); longerId = 0; }
     if (C.phase() !== 'blowing') C.phase('blowing');
-    kMic = 0;
+    kHold = 0;
+    applyLean();
     var list = cands.slice().sort(function (a, b) { return a.tipX - b.tipX; }), n = list.length;
     if (reduced()) {
       list.forEach(function (c) { flameOut(c.flame, 200); });
@@ -618,44 +611,6 @@
     BDAY.director.setWish(U.now());
     C.phase('out');
     C.goTo('peak', { via: 'cut' });
-  }
-
-  /* ---- the mic (only where it can work): listening leans the flames; a 350 ms breath blows them out ---- */
-  function useMic() {
-    if (gone || R.mic.hidden || !BDAY.mic.available()) return;
-    R.mic.setAttribute('aria-disabled', 'true');
-    var fail = function () {
-      if (gone || !C.isCurrent()) return;
-      var had = R.mic === document.activeElement;
-      R.mic.hidden = true;
-      R.mic.removeAttribute('aria-disabled');
-      R.micNote.hidden = true;
-      R.micLine.hidden = true;
-      kMic = 0;
-      applyLean();
-      line(R.micLine, 'cake.micFailed');
-      if (C.phase() === 'listening') C.phase('wish');
-      if (back === 'listening') back = 'wish';
-      if (had) focusHold();
-    };
-    BDAY.mic.start({
-      onState: function (s) {
-        if (s !== 'listening' || gone || !C.isCurrent()) return;
-        var had = R.mic === document.activeElement;
-        R.mic.hidden = true;
-        R.mic.removeAttribute('aria-disabled');
-        line(R.micLine, 'cake.listening');
-        if (C.phase() === 'blowing') back = 'listening'; else C.phase('listening');
-        if (had) focusHold();
-      },
-      onLevel: function (k) {
-        if (gone || !C.isCurrent()) return;
-        kMic += (Math.min(1, k) - kMic) * 0.35;
-        applyLean();
-      },
-      onBlow: function () { blowOut(); },
-      onFail: fail
-    });
   }
 
   /* ---- carry the flame: press anywhere on the shot (outside the controls), the match jumps to the
@@ -740,18 +695,14 @@
     R.all = BDAY.ui.tape('cake.light', 'light-all');
     R.hold = BDAY.ui.tape('cake.hold', 'blow', { variant: 'hold' });
     R.holdSlot = U.el('div', { class: 'cake-holdslot', hidden: true }, R.hold);
-    R.mic = BDAY.ui.ghost('cake.useMic', 'use-mic');
-    R.micLine = U.el('p', { class: 'direction', hidden: true });
-    R.micNote = U.el('p', { class: 'note', hidden: true });
-    R.micSlot = U.el('div', { class: 'cake-micslot', hidden: true }, R.mic, R.micLine, R.micNote);
-    [R.line, R.counter, R.hint, R.wish, R.strike, R.all, R.holdSlot, R.micSlot].forEach(function (n) { ctx.dock.appendChild(n); });
+    [R.line, R.counter, R.hint, R.wish, R.strike, R.all, R.holdSlot].forEach(function (n) { ctx.dock.appendChild(n); });
 
     holder = BDAY.ui.hold(R.hold, {
       onProgress: function (k) {
         kHold = k;
         if (!C.isCurrent()) return;
         var p = C.phase();
-        if (!gone && k > lastK + 1e-4 && (p === 'wish' || p === 'listening')) { back = p; C.phase('blowing'); }
+        if (!gone && k > lastK + 1e-4 && p === 'wish') { back = p; C.phase('blowing'); }
         lastK = k;
         applyLean();
       },
@@ -766,7 +717,6 @@
     ctx.action('light-candle', function (el) { request(+el.getAttribute('data-index')); });
     ctx.action('light-all', lightAll);
     ctx.action('blow', function () { if (!gone) holder.complete(); });
-    ctx.action('use-mic', useMic);
 
     /* the matchbox: a tap strikes; dragging slides the match along the box, 60 px across strikes */
     BDAY.ui.drag(R.mb, {
@@ -825,7 +775,7 @@
   function enter(ctx) {
     qtok++; idleTok++; queue = []; cur = -1; homeId = 0; longerId = 0;
     endCarry();
-    kHold = kMic = lastK = 0;
+    kHold = lastK = 0;
     if (holder) holder.reset();
     layout();
     if (ctx.entry.phase === 'wish') {           // relight, and ?scene=peak: every candle lit at once
@@ -834,7 +784,7 @@
       cands.forEach(function (c) { c.lit = true; c.pending = false; c.burnt = true; c.wick.setAttribute('stroke', WICK_BURNT); });
       nLit = N;
       restoreCandles();
-      [R.line, R.counter, R.hint, R.strike, R.all, R.hold, R.mic, R.micLine, R.micNote].forEach(function (n) { stopAnims(n); n.hidden = true; });
+      [R.line, R.counter, R.hint, R.strike, R.all, R.hold].forEach(function (n) { stopAnims(n); n.hidden = true; });
       R.carry.hidden = true;
       R.match.hidden = true;
       R.mb.classList.add('is-spent');
@@ -856,7 +806,6 @@
     });
   }
   function exit() {
-    BDAY.mic.stop();
     endCarry();
     R.carry.hidden = true;
     idleTok++; qtok++; queue = []; cur = -1; homeId = 0; longerId = 0;
@@ -866,9 +815,8 @@
   function reset() {
     outTok++; qtok++; idleTok++; queue = []; cur = -1; homeId = 0; longerId = 0;
     endCarry();
-    if (BDAY.mic.state !== 'idle') BDAY.mic.stop();
-    gone = false; struck = false; done = false; offerMic = false;
-    kHold = kMic = lastK = 0; back = 'wish';
+    gone = false; struck = false; done = false;
+    kHold = lastK = 0; back = 'wish';
     if (holder) holder.reset();
     cands.forEach(function (c) {
       c.lit = false; c.pending = false; c.burnt = false;
@@ -885,13 +833,12 @@
     R.head.setAttribute('fill', HEAD);
     R.mb.classList.remove('is-spent');
     matchLying();
-    [R.line, R.counter, R.hint, R.wish, R.strike, R.all, R.holdSlot, R.hold, R.micSlot, R.mic, R.micLine, R.micNote].forEach(function (n) {
+    [R.line, R.counter, R.hint, R.wish, R.strike, R.all, R.holdSlot, R.hold].forEach(function (n) {
       stopAnims(n);
       n.hidden = true;
     });
     R.wish.className = 'line cake-wish';
     R.all.removeAttribute('aria-disabled');
-    R.mic.removeAttribute('aria-disabled');
     R.carry.hidden = true;
     setOwn(0, 0);
     setState();
@@ -914,7 +861,7 @@
   }
 
   BDAY.scene('cake', {
-    phases: ['unlit', 'match', 'lit', 'wish', 'listening', 'blowing', 'out'],
+    phases: ['unlit', 'match', 'lit', 'wish', 'blowing', 'out'],
     entry: { action: 'bring-cake', label: 'projector.bringCake', via: 'dip' },
     shot: 'table',
     mount: mount, enter: enter, exit: exit, reset: reset, prepare: prepare, resize: resize
