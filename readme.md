@@ -1,12 +1,7 @@
 # Happy Birthday
-
-<img width="1440" height="900" alt="preview" src="assets/images/preview-v3.jpg" />
-
-
 ## A Happy Birthday surprise in HTML5, CSS3 and JavaScript.
 
 URL: http://tiny.cc/brthday-web
-
 Technology Used: HTML5 CSS3 JavaScript (no jQuery, no Bootstrap, nothing to install)
 
 ## FAQ
