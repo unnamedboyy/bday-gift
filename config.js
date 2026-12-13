@@ -76,6 +76,7 @@ window.BDAY_CONFIG = {
   // Every word is shown exactly as you type it.
   message: `
   Today is...
+
   as beautiful as other days
 
   but you realize
@@ -84,19 +85,23 @@ window.BDAY_CONFIG = {
 
   however
   Do you know..?
+
   today is just special
   so special to you
 
   that's why
   Let's make it...
+
   the best celebration ever
 
   and let me share...
   a piece of happiness to you
+
   I made all this...
   as a birthday present to you
 
   I'm glad we met on Jogja
+
   thanks for all the moments we've shared
   I truly appreciate having you around
 
@@ -104,12 +109,15 @@ window.BDAY_CONFIG = {
   May your life be at ease
   May all your wishes come true
 
-  Remember
+  Remember...
+
   your dreams
+
   every step you take...
   brings you closer to them
 
   Now things are different...
+
   real story of your life
   is just about to begin
   indeed..
@@ -122,19 +130,24 @@ window.BDAY_CONFIG = {
 
   and
   this year will be better
+
   and I hope
+
   you'll find...
   happiness along the way
 
   keep your spirit up
   enjoy every single moment...
+
   that you experience today
 
   fill it with your most beautiful smile
   and make it the best memory..
 
   lastly...
-  I'd like to wish you one more time
+
+  I'd like to wish you one more time...
+
   a very happy birthday Tamara 🧜🏻‍♀️
   `,
 
