@@ -67,7 +67,7 @@
   function count() { return Object.keys(placed).length; }
   function sync() {
     var n = count();
-    hintEl.textContent = n ? n + ' cap sudah menempel. Tambah lagi, atau tutup tirainya.' : D.hint;
+    hintEl.textContent = n ? n + 'The stamp is already in place. Add some more, or close the curtain.' : D.hint;
     if (n) {
       skip.hidden = true;
       if (close.hidden) BDAY.ui.show(close);

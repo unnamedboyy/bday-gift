@@ -107,7 +107,7 @@
       [{ transform: 'translateY(' + wh + 'px)' }, { transform: 'translateY(' + to + 'px)' }],
       { duration: ms, easing: 'linear', fill: 'forwards' });
     anim.onfinish = function () { if (C && C.isCurrent()) finish(); };
-    hint.textContent = 'Tahan layarnya kalau mau jeda.';
+    hint.textContent = 'Hold the screen if you want to pause.';
     BDAY.ui.show(hint);
   }
   function hold(on) {
