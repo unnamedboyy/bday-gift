@@ -83,14 +83,14 @@ window.BDAY_CONFIG = {
   another year has gone
   in a blink of the eyes
 
-  however
+  however,
   Do you know..?
 
   today is just special
 
   so special to you
 
-  that's why
+  that's why,
   Let's make it...
 
   the best celebration ever
@@ -173,7 +173,7 @@ window.BDAY_CONFIG = {
     title: "Cast & Crew",
     subtitle: "A little surprise that was (almost) unplanned",
     entries: [
-      { role: "Main Character", name: "{name} (obviously, who else)" },
+      { role: "Main Character", name: "You" },
       { role: "Producer", name: "Biyu, yes, that fish"},
       { role: "Director", name: "{from}, who panicking for ideas since last week" },
       { role: "Scriptwriter", name: "{from} again, staring into space at midnight" },

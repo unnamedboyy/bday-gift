@@ -5,22 +5,25 @@
   'use strict';
 
   var DEFAULTS = {
-    title: 'Cast & Crew',
-    subtitle: 'Sebuah kejutan kecil yang (hampir) tanpa rencana',
+    title: "Cast & Crew",
+    subtitle: "A little surprise that was (almost) unplanned",
     entries: [
-      { role: 'Pemeran Utama', name: 'Kamu (jelas, siapa lagi)' },
-      { role: 'Sutradara', name: 'Orang yang panik cari ide sejak seminggu lalu' },
-      { role: 'Penulis Naskah', name: 'Grup chat yang nggak pernah sepi' },
-      { role: 'Penata Musik', name: 'Piringan hitam berdebu yang tetap setia' },
-      { role: 'Penata Kue', name: 'Tangan gemetar sebelum nyalain korek' },
-      { role: 'Koordinator Konsumsi', name: 'Perut, selalu hadir tepat waktu' },
-      { role: 'Pemeran Pembantu', name: 'Es manis, mie hangat, dan kopi jam tiga sore' },
-      { role: 'Stuntman', name: 'Lilin (tidak ada lilin yang terluka)' },
-      { role: 'Tim Efek Khusus', name: 'Konfeti dan niat baik' },
-      { role: 'Ucapan Terima Kasih Khusus', name: 'Kamu, yang masih mau nonton sampai sini' }
+      { role: "Main Character", name: "You" },
+      { role: "Producer", name: "Biyu, yes, that fish"},
+      { role: "Director", name: "{from}, who panicking for ideas since last week" },
+      { role: "Scriptwriter", name: "{from} again, staring into space at midnight" },
+      { role: "Director of Photography", name: "Every screenshot and camera roll memory" },
+      { role: "Production Designer", name: "Late-night moodboards and rough sketches" },
+      { role: "Music Arranger", name: "Youtube music & my own ears" },
+      { role: "Special Effects", name: "Warm wishes and quiet excitement" },
+      { role: "Supporting Cast", name: "3 AM americano" }, 
+      { role: "Special Thanks", name: "You, for still watching up to here" },
     ],
-    footer: 'Tidak ada kue yang dirugikan dalam pembuatan film ini. Satu-dua potong menghilang secara misterius.',
-    end: 'TAMAT'
+    footer: "Made with a good mood",
+    end: "THE END",                              // "" = tanpa tulisan penutup
+    hint: "Hold the screen if you want to pause.",
+    skip: "Skip",
+    next: "Next"
   };
 
   var C = null, win, track, hint, skip, next, anim = null, finished = false, land = false;

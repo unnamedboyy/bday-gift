@@ -5,15 +5,18 @@
   'use strict';
 
   var DEFAULTS = {
-    title: 'Buku Tamu',
-    hint: 'Cap satu atau lebih sebelum tirai ditutup.',
+    title: "Post-Screening",
+    hint: "Pick just one stamp before the curtain closes.",
+    added: "1 stamp placed. Switch it anytime, or close the curtain.",
+    skip: "Skip",
+    close: "Turn off the lights",
     stamps: [
-      { icon: '😂', text: 'Ngakak' },
-      { icon: '🥺', text: 'Terharu' },
-      { icon: '🎂', text: 'Kue enak' },
-      { icon: '💛', text: 'Makasih' },
-      { icon: '🔥', text: 'Mantap' },
-      { icon: '😴', text: 'Ngantuk' }
+      { icon: "🥹", text: "Touched" },
+      { icon: "🫠", text: "Melted" },
+      { icon: "☺️", text: "Smiling" },
+      { icon: "🤭", text: "Shy" },
+      { icon: "😐", text: "Just okay" },
+      { icon: "😒", text: "Meh" },
     ]
   };
 
