@@ -87,6 +87,7 @@ window.BDAY_CONFIG = {
   Do you know..?
 
   today is just special
+
   so special to you
 
   that's why
@@ -98,15 +99,19 @@ window.BDAY_CONFIG = {
   a piece of happiness to you
 
   I made all this...
+
   as a birthday present to you
 
   I'm glad we met on Jogja
 
   thanks for all the moments we've shared
+
   I truly appreciate having you around
 
   I wish you all the best
+
   May your life be at ease
+
   May all your wishes come true
 
   Remember...
@@ -120,35 +125,39 @@ window.BDAY_CONFIG = {
 
   real story of your life
   is just about to begin
+
   indeed..
 
   but...
   don't worry
 
   because...
+
   God has your back
 
-  and
-  this year will be better
+  and this year 
+  will be better
 
   and I hope
-
   you'll find...
+
   happiness along the way
 
   keep your spirit up
+
   enjoy every single moment...
 
   that you experience today
 
   fill it with your most beautiful smile
+  
   and make it the best memory..
 
   lastly...
 
   I'd like to wish you one more time...
 
-  a very happy birthday Tamara 🧜🏻‍♀️
+  a very happy birthday Tamara <3
   `,
 
   /* ---------- 8. Analytics (optional) -------------------------------------- */
