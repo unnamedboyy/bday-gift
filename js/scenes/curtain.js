@@ -183,7 +183,10 @@
       var bill = el('div', { class: 'curtain-bill' }, dir, title, playbill, credit);
       replay = ui.tape('curtain.replay', 'replay');
       read = ui.tape('card.readAll', 'read-all', { variant: 'gaffer' });
-      reply = c.replyLink ? ui.linkTape(c.from ? 'curtain.reply' : 'curtain.replyNoName', c.replyLink, 'reply') : null;
+      /* "Take your moment" opens the photo booth overlay (booth.js); config.booth: false brings back the plain
+         "Write back" link to replyLink */
+      reply = (window.BDAY_CONFIG || {}).booth !== false ? ui.tape('booth.open', 'open-booth', { variant: 'gaffer' })
+        : c.replyLink ? ui.linkTape(c.from ? 'curtain.reply' : 'curtain.replyNoName', c.replyLink, 'reply') : null;
       relight = ui.ghost('curtain.relight', 'relight');
       controls().forEach(function (b) { b.setAttribute('data-part', b === read ? 'read' : 'ctl'); });
       /* the gaffer row leaves the layout when it has nothing to hold (no cards and no reply link) */

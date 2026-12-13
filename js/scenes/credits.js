@@ -10,8 +10,8 @@
     entries: [
       { role: "Main Character", name: "You" },
       { role: "Producer", name: "Biyu, yes, that fish"},
-      { role: "Director", name: "{from}, who panicking for ideas since last week" },
-      { role: "Scriptwriter", name: "{from} again, staring into space at midnight" },
+      { role: "Director", name: "Me, who panicking for ideas since last week" },
+      { role: "Scriptwriter", name: "Me again, staring into space at midnight" },
       { role: "Director of Photography", name: "Every screenshot and camera roll memory" },
       { role: "Production Designer", name: "Late-night moodboards and rough sketches" },
       { role: "Music Arranger", name: "Youtube music & my own ears" },

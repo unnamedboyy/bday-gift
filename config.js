@@ -163,7 +163,7 @@ window.BDAY_CONFIG = {
   /* ---------- 8. Analytics (optional) -------------------------------------- */
   googleAnalyticsId: "G-8SQ2H9J48M",   // "" = no tracking script is loaded at all
 
-  /* ---------- 8b. Cast & Crew dan Buku Tamu (scene tambahan) ------------- */
+  /* ---------- 8b. Cast & Crew, Buku Tamu dan Photo Booth (scene tambahan) -- */
   // Semua teks di bagian ini bebas diganti. Kata dalam {kurung} diisi otomatis:
   // {name} {nickname} {from}. Baris yang memakai {from} tidak ditampilkan bila "from" kosong.
   // Mau mematikan satu scene? Tulis  credits: false,  atau  guestbook: false,
@@ -198,6 +198,8 @@ window.BDAY_CONFIG = {
     added: "1 stamp placed. Switch it anytime, or close the curtain.",
     skip: "Skip",
     close: "Turn off the lights",
+    single: true,                       // true = hanya satu cap; memilih cap lain menggantikan yang lama.
+                                        // false = boleh beberapa cap sekaligus ("{n} cap" dipakai di "added")
     stamps: [
       { icon: "🥹", text: "Touched" },
       { icon: "🫠", text: "Melted" },
@@ -207,6 +209,20 @@ window.BDAY_CONFIG = {
       { icon: "🙃", text: "Not a fan" },
     ]
   },
+
+  // Photo booth ("Take your moment", di halaman terakhir). Dia memotret ekspresinya di balik frame,
+  // bisa menyimpannya, dan satu tombol membuka WhatsApp (replyLink) dengan pesan kosong.
+  // Foto tidak diupload dan tidak disimpan di mana pun. Teks tombolnya ada di ui.booth di bawah.
+  booth: {
+    frame: "assets/images/frame.png",   // PNG dengan lubang transparan di tengah (sekitar 1080 px lebarnya,
+                                        // mis. 1080 x 1350). "" atau file yang gagal dimuat = frame polaroid
+                                        // bawaan digambar otomatis.
+    caption: "Happy birthday, {name}",  // tulisan di frame bawaan saja ("" = tanpa tulisan)
+    mirror: false,                      // true = foto yang disimpan dicerminkan seperti pratinjau
+    // hole: { x: 0.08, y: 0.08, w: 0.84, h: 0.62 },   // opsional: posisi wajah sebagai pecahan frame (0 sampai 1).
+                                                         // Biasanya lubang ditemukan otomatis.
+  },
+  // Mau mematikan booth dan kembali ke link "Write back" biasa?  Tulis  booth: false,
 
   /* ---------- 9. Every word on the screen ---------------------------------- */
   // Reword or translate anything below. Words in {curly braces} are filled in
@@ -314,6 +330,27 @@ window.BDAY_CONFIG = {
       reply: "Write back to {from}",
       replyNoName: "Write back"
     },
+    booth: {                                              // the photo booth (js/scenes/booth.js)
+      open: "Take your moment",                           // the tape on the last page
+      title: "What’s your expression right now?",
+      privacy: "(Your photo stays on your phone. Nothing is uploaded.)",
+      start: "Start camera",
+      shoot: "Take photo",
+      retake: "Retake",
+      save: "Save photo",
+      saved: "(Saved. It’s yours to keep.)",
+      savedIos: "(Press and hold the photo to keep it.)",
+      fallback: "Open your phone camera",
+      message: "Send a message to {from}",
+      messageNoName: "Send a message",
+      close: "Close",
+      denied: "(Camera blocked. Use your phone camera instead.)",
+      noCamera: "(No camera here. Use your phone camera instead.)",
+      failed: "(That didn’t work. Try again.)",
+      countdown: "Photo in three seconds.",
+      resultAlt: "Your photo in the frame",
+      fileName: "my-moment-{name}"                        // the saved file's name
+    },
     rehearsal: {                                          // notes for YOU, only with ?preview
       heading: "REHEARSAL NOTES",
       start: "(Tap anywhere to start the show.)",
@@ -329,6 +366,7 @@ window.BDAY_CONFIG = {
       dateInvalid: "birthdayDate “{value}” isn’t a date like 2026-12-01, so there’s no countdown.",
       cardSplit: "A card had more than 5 lines, so it was split to fit.",
       replyRefused: "replyLink should start with https://, so the Write back button is hidden.",
+      boothFrame: "{file} didn’t load, so the photo booth uses a built-in frame.",
       missingText: "Some words are missing in config.js: {key}.",
       unknownWord: "{key} has {word}, which the page doesn’t know, so it’s left out. Check the spelling."
     }

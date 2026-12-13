@@ -1,0 +1,85 @@
+/* css/scenes/booth.css · the photo booth overlay (js/scenes/booth.js).
+   The page paints its own Midnight background so it reads on whatever the .overlay frame is. */
+.booth-page {
+  box-sizing: border-box;
+  min-height: 100%;
+  width: min(100%, 520px);
+  margin: 0 auto;
+  padding: var(--sp-4, 16px) var(--sp-4, 16px) calc(var(--sp-5, 24px) + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  background: rgb(var(--rgb-midnight, 11, 13, 27));
+  color: rgb(var(--rgb-wick, 255, 241, 214));
+  text-align: center;
+}
+.booth-page [hidden] { display: none !important; }
+
+.booth-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
+.booth-title {
+  margin: 0;
+  font-family: var(--font-hand, 'Shantell Sans', sans-serif);
+  font-weight: 700;
+  font-size: var(--step-1, 1.25rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.booth-privacy, .booth-status { margin: 0; max-width: 34ch; }
+
+/* the stage: the frame's own proportions; the camera sits behind it in the hole */
+.booth-stage {
+  position: relative;
+  width: min(100%, 380px, max(160px, calc((100vh - 300px) * var(--ar, 0.8))));
+  width: min(100%, 380px, max(160px, calc((100dvh - 300px) * var(--ar, 0.8))));
+  aspect-ratio: var(--ar, 0.8);
+  background: #000;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+.booth-video, .booth-frame, .booth-result { position: absolute; }
+.booth-video {
+  object-fit: cover;
+  transform: scaleX(-1);          /* the live preview is a mirror; the saved photo is not (config.booth.mirror) */
+  background: #0B0D1B;
+}
+.booth-frame { inset: 0; width: 100%; height: 100%; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.booth-result { inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0B0D1B; -webkit-touch-callout: default; }
+.booth-count {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-hand, 'Shantell Sans', sans-serif);
+  font-weight: 700;
+  font-size: clamp(4rem, 22vw, 8rem);
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+.booth-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+
+.booth-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+/* a short landscape phone: the stage and the buttons sit side by side */
+@media (orientation: landscape) and (max-height: 500px) {
+  .booth-page { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; width: 100%; max-width: none; }
+  .booth-head, .booth-privacy { flex: 1 0 100%; }
+  .booth-stage { width: min(42vw, max(120px, calc((100vh - 140px) * var(--ar, 0.8)))); }
+  .booth-actions { width: auto; min-width: 200px; }
+}
