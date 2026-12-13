@@ -20,7 +20,7 @@ window.BDAY_CONFIG = {
 
   /* ---------- 1. Who it's for --------------------------------------------- */
   name: "Tamara",        // her name, the way you'd write it in a sentence
-  nickname: "Tamara",      // what you call her. "" = use her name instead
+  nickname: "Tam",      // what you call her. "" = use her name instead
   lights: "",            // what the sign spells at the big moment.
                          // "" = her name. Up to 20 letters; spaces allowed.
                          // Examples: "BAABYY", "HBD BABY". Two words can wrap to two lines.
@@ -32,7 +32,7 @@ window.BDAY_CONFIG = {
                          // e.g. "https://wa.me/6281234567890". "" = no button
 
   /* ---------- 3. Dates and clocks ----------------------------------------- */
-  birthdayDate: "2026-12-15",      // optional, written "YYYY-MM-DD", e.g. "2026-12-01".
+  birthdayDate: "",      // optional, written "YYYY-MM-DD", e.g. "2026-12-01".
                          // Before midnight of that day the page stays locked and shows
                          // a countdown. "" = never locked.
                          // Testing? Open index.html?preview to skip the lock.
@@ -75,13 +75,68 @@ window.BDAY_CONFIG = {
   // No empty lines at all? Then the lines are grouped into cards of about 3.
   // Every word is shown exactly as you type it.
   message: `
-Today is...
-as beautiful as other days
+  Today is...
+  as beautiful as other days
 
-lastly...
-I'd like to wish you one more time
-a very happy birthday babyy ❤️
-`,
+  but you realize
+  another year has gone
+  in a blink of the eyes
+
+  however
+  Do you know..?
+  today is just special
+  so special to you
+
+  that's why
+  Let's make it...
+  the best celebration ever
+
+  and let me share...
+  a piece of happiness to you
+  I made all this...
+  as a birthday present to you
+
+  I'm glad we met on Jogja
+  thanks for all the moments we've shared
+  I truly appreciate having you around
+
+  I wish you all the best
+  May your life be at ease
+  May all your wishes come true
+
+  Remember
+  your dreams
+  every step you take...
+  brings you closer to them
+
+  Now things are different...
+  real story of your life
+  is just about to begin
+  indeed..
+
+  but...
+  don't worry
+
+  because...
+  God has your back
+
+  and
+  this year will be better
+  and I hope
+  you'll find...
+  happiness along the way
+
+  keep your spirit up
+  enjoy every single moment...
+  that you experience today
+
+  fill it with your most beautiful smile
+  and make it the best memory..
+
+  lastly...
+  I'd like to wish you one more time
+  a very happy birthday Tamara 🧜🏻‍♀️
+  `,
 
   /* ---------- 8. Analytics (optional) -------------------------------------- */
   googleAnalyticsId: "G-8SQ2H9J48M",   // "" = no tracking script is loaded at all
@@ -94,40 +149,40 @@ a very happy birthday babyy ❤️
   // Papan Cast & Crew (setelah kartu ucapan). Satu baris = peran + nama.
   credits: {
     title: "Cast & Crew",
-    subtitle: "Sebuah kejutan kecil yang (hampir) tanpa rencana",
+    subtitle: "A little surprise that was (almost) unplanned",
     entries: [
-      { role: "Pemeran Utama", name: "{nickname} (jelas, siapa lagi)" },
-      { role: "Sutradara", name: "{from}, yang panik cari ide sejak seminggu lalu" },
-      { role: "Penulis Naskah", name: "Grup chat yang nggak pernah sepi" },
-      { role: "Penata Musik", name: "Piringan hitam berdebu yang tetap setia" },
-      { role: "Penata Kue", name: "Tangan gemetar sebelum nyalain korek" },
-      { role: "Koordinator Konsumsi", name: "Perut, selalu hadir tepat waktu" },
-      { role: "Pemeran Pembantu", name: "Es manis dan kopi jam tiga sore" },
-      { role: "Stuntman", name: "Lilin (tidak ada lilin yang terluka)" },
-      { role: "Tim Efek Khusus", name: "Konfeti dan niat baik" },
-      { role: "Ucapan Terima Kasih Khusus", name: "Kamu, yang masih mau nonton sampai sini" },
+      { role: "Main Character", name: "{name} (obviously, who else)" },
+      { role: "Producer", name: "Biyu, yes, that fish"},
+      { role: "Director", name: "{from}, who panicking for ideas since last week" },
+      { role: "Scriptwriter", name: "{from} again, staring into space at midnight" },
+      { role: "Director of Photography", name: "Every screenshot and camera roll memory" },
+      { role: "Production Designer", name: "Late-night moodboards and rough sketches" },
+      { role: "Music Arranger", name: "Youtube music & my own ears" },
+      { role: "Special Effects", name: "Warm wishes and quiet excitement" },
+      { role: "Supporting Cast", name: "3 AM americano" }, 
+      { role: "Special Thanks", name: "You, for still watching up to here" },
     ],
-    footer: "Tidak ada kue yang dirugikan dalam pembuatan film ini. Satu-dua potong menghilang secara misterius.",
-    end: "TAMAT",                              // "" = tanpa tulisan penutup
-    hint: "Tahan layarnya kalau mau jeda.",
-    skip: "Lewati",
-    next: "Lanjut"
+    footer: "Made with a good mood",
+    end: "THE END",                              // "" = tanpa tulisan penutup
+    hint: "Hold the screen if you want to pause.",
+    skip: "Skip",
+    next: "Next"
   },
 
   // Buku Tamu (cap singkat sebelum tirai). Maksimal 9 cap; icon boleh "" (tanpa emoji).
   guestbook: {
-    title: "Buku Tamu",
-    hint: "Cap satu atau lebih sebelum tirai ditutup.",
-    added: "{n} cap sudah menempel. Tambah lagi, atau tutup tirainya.",
-    skip: "Lewati",
-    close: "Matikan lampunya",
+    title: "Post-Screening",
+    hint: "Pick just one stamp before the curtain closes.",
+    added: "1 stamp placed. Switch it anytime, or close the curtain.",
+    skip: "Skip",
+    close: "Turn off the lights",
     stamps: [
-      { icon: "😂", text: "Ngakak" },
-      { icon: "🥺", text: "Terharu" },
-      { icon: "🎂", text: "Kue enak" },
-      { icon: "💛", text: "Makasih" },
-      { icon: "🔥", text: "Mantap" },
-      { icon: "😴", text: "Ngantuk" },
+      { icon: "🥹", text: "Touched" },
+      { icon: "🫠", text: "Melted" },
+      { icon: "☺️", text: "Smiling" },
+      { icon: "🤭", text: "Shy" },
+      { icon: "😐", text: "Just okay" },
+      { icon: "🙃", text: "Not a fan" },
     ]
   },
 
