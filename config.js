@@ -51,9 +51,21 @@ window.BDAY_CONFIG = {
   // example line below, remove the // in front of it and change the file name.
   // To remove a photo, delete its line.
   photos: [
-    { src: "assets/images/photo1.jpg", caption: "AAA" },
-    { src: "assets/images/photo2.jpg", caption: "BBB" },
-    // { src: "assets/images/photo3.jpg", caption: "" },
+    { src: "assets/images/1.jpeg", caption: "a daughter" },
+    { src: "assets/images/2.jpeg", caption: "a sister" },
+    { src: "assets/images/3.jpeg", caption: "a student" },
+    { src: "assets/images/4.jpeg", caption: "a friend" },
+    { src: "assets/images/5.jpeg", caption: "a dreamer" },
+    { src: "assets/images/6.jpeg", caption: "a wanderer" },
+    { src: "assets/images/7.jpg", caption: "an artist" },
+    { src: "assets/images/8.jpeg", caption: "a rhythm" },
+    { src: "assets/images/9.jpeg", caption: "a foodie" },
+    { src: "assets/images/10.jpeg", caption: "a reader" },
+    { src: "assets/images/11.jpeg", caption: "a spark" },
+    { src: "assets/images/14.jpg", caption: "a bloom" },
+    { src: "assets/images/15.jpg", caption: "a ... ?" },
+    { src: "assets/images/16.jpeg", caption: "a princess" }
+
   ],
 
   /* ---------- 6. Music ----------------------------------------------------- */
@@ -77,79 +89,80 @@ window.BDAY_CONFIG = {
   message: `
   Today is...
 
-  as beautiful as other days
+  as beautiful as other days.
 
-  but you realize
+  but you realize,
+
   another year has gone
-  in a blink of the eyes
+  in a blink of the eyes.
 
   however,
-  Do you know..?
+  do you know?
 
-  today is just special
+  today is just special,
 
-  so special to you
+  so special to you.
 
   that's why,
-  Let's make it...
+  let's make it...
 
-  the best celebration ever
+  the best celebration ever.
 
   and let me share...
-  a piece of happiness to you
+  a piece of happiness to you.
 
   I made all this...
 
-  as a birthday present to you
+  as a birthday present to you.
 
-  I'm glad we met on Jogja
+  I'm glad we met on Jogja.
 
-  thanks for all the moments we've shared
+  thanks for all the moments we've shared.
 
-  I truly appreciate having you around
+  I truly appreciate having you around.
 
-  I wish you all the best
+  I wish you all the best.
 
-  May your life be at ease
+  may your life be at ease.
 
-  May all your wishes come true
+  may all your wishes come true.
 
-  Remember...
+  remember...
 
-  your dreams
+  your dreams.
 
   every step you take...
-  brings you closer to them
+  brings you closer to them.
 
-  Now things are different...
+  now things are different...
 
   real story of your life
-  is just about to begin
+  is just about to begin.
 
   indeed..
 
   but...
-  don't worry
+  don't worry.
 
   because...
 
-  God has your back
+  God has your back.
 
-  and this year 
-  will be better
+  and this year
+  will be better.
 
   and I hope
   you'll find...
 
-  happiness along the way
+  happiness along the way.
 
-  keep your spirit up
+  keep your spirit up,
 
   enjoy every single moment...
 
-  that you experience today
+  that you experience today,
 
-  fill it with your most beautiful smile
+  fill it with your most beautiful smile,
   
   and make it the best memory..
 

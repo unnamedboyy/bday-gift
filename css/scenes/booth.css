@@ -45,7 +45,16 @@
   overflow: hidden;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
 }
-.booth-video, .booth-frame, .booth-result { position: absolute; }
+.booth-video, .booth-back, .booth-frame, .booth-result { position: absolute; }
+.booth-back {                     /* a blurred copy of the camera behind the whole frame: it shows through the
+                                     frame's small see-through gaps, like the saved picture does */
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1) scale(1.2);
+  filter: blur(22px);
+}
 .booth-video {
   object-fit: cover;
   transform: scaleX(-1);          /* the live preview is a mirror; the saved photo is not (config.booth.mirror) */

@@ -18,7 +18,14 @@
     if (!b || typeof b !== 'object') b = {};
     h = b.hole && typeof b.hole === 'object' ? b.hole : null;
     if (h && !['x', 'y', 'w', 'h'].every(function (k) { return typeof h[k] === 'number' && h[k] >= 0 && h[k] <= 1; })) h = null;
-    return { frame: typeof b.frame === 'string' ? b.frame.trim() : '', hole: h, mirror: b.mirror === true,
+    var gap = typeof b.gap === 'string' && b.gap.trim() ? b.gap.trim() : 'blur';
+    if (gap !== 'blur') {   // a CSS colour, or "none"
+      var probe = document.createElement('i').style;
+      probe.color = gap;
+      if (gap === 'none') gap = '';
+      else if (!probe.color) gap = 'blur';
+    }
+    return { frame: typeof b.frame === 'string' ? b.frame.trim() : '', hole: h, mirror: b.mirror === true, gap: gap,
       caption: typeof b.caption === 'string' ? b.caption : 'Happy birthday, {name}' };
   }
   function me() { var c = BDAY.cfg || {}; return { name: c.name || '', nickname: c.nickname || c.name || '', from: c.from || '' }; }
@@ -41,29 +48,70 @@
       i.src = src;
     });
   }
-  /* the hole is the transparent area around the centre of the PNG: walk left/right and up/down from the
-     centre pixel while the alpha stays under 16. config.booth.hole ({x,y,w,h} as 0..1 fractions) overrides it. */
+  /* Finding the hole. A transparent pixel has alpha < 16. The mask is shrunk by a few pixels so that thin
+     gaps between stickers no longer join the hole to the little pockets around it, then the LARGEST
+     connected transparent area is the hole, and its bounding box (grown back by the same few pixels) is
+     where the photo goes. Stickers that poke into the hole, or sit over its middle, no longer shrink it.
+     config.booth.hole ({x,y,w,h} as 0..1 fractions) overrides all of this. */
+  function shrink(m, W, H, R) {
+    var t = new Uint8Array(m.length), out = new Uint8Array(m.length), x, y, a, b, i;
+    for (y = 0; y < H; y++) {                       // rows: a run [a,b] of ones keeps [a+R, b-R]
+      x = 0;
+      while (x < W) {
+        if (!m[y * W + x]) { x++; continue; }
+        a = x;
+        while (x < W && m[y * W + x]) x++;
+        for (i = a + R; i <= x - 1 - R; i++) t[y * W + i] = 1;
+      }
+    }
+    for (x = 0; x < W; x++) {                       // columns, the same
+      y = 0;
+      while (y < H) {
+        if (!t[y * W + x]) { y++; continue; }
+        a = y;
+        while (y < H && t[y * W + x]) y++;
+        for (i = a + R; i <= y - 1 - R; i++) out[i * W + x] = 1;
+      }
+    }
+    return out;
+  }
+  function findHole(data, W, H) {
+    var n = W * H, m = new Uint8Array(n), i;
+    for (i = 0; i < n; i++) m[i] = data[i * 4 + 3] < 16 ? 1 : 0;
+    var R = Math.max(2, Math.round(Math.min(W, H) / 180));
+    var e = shrink(m, W, H, R), seen = new Uint8Array(n), stack = new Int32Array(n), best = null;
+    for (i = 0; i < n; i++) {
+      if (!e[i] || seen[i]) continue;
+      var sp = 0, area = 0, x0 = W, x1 = 0, y0 = H, y1 = 0;
+      stack[sp++] = i;
+      seen[i] = 1;
+      while (sp) {
+        var q = stack[--sp], x = q % W, y = (q - x) / W;
+        area++;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        if (x > 0 && e[q - 1] && !seen[q - 1]) { seen[q - 1] = 1; stack[sp++] = q - 1; }
+        if (x < W - 1 && e[q + 1] && !seen[q + 1]) { seen[q + 1] = 1; stack[sp++] = q + 1; }
+        if (y > 0 && e[q - W] && !seen[q - W]) { seen[q - W] = 1; stack[sp++] = q - W; }
+        if (y < H - 1 && e[q + W] && !seen[q + W]) { seen[q + W] = 1; stack[sp++] = q + W; }
+      }
+      if (!best || area > best.area) best = { area: area, x0: x0, x1: x1, y0: y0, y1: y1 };
+    }
+    if (!best || best.area < n * 0.01) return null;
+    var x = Math.max(0, best.x0 - R), y = Math.max(0, best.y0 - R);
+    return { x: x, y: y, w: Math.min(W, best.x1 + R + 1) - x, h: Math.min(H, best.y1 + R + 1) - y };
+  }
   function fromPng(img, o) {
     var W = img.naturalWidth, H = img.naturalHeight;
     if (!W || !H) return null;
     var S = fit(W, H), c = canvas(S.w, S.h), g = c.getContext('2d');
     if (!g) return null;
     g.drawImage(img, 0, 0, S.w, S.h);
-    var cx = S.w >> 1, cy = S.h >> 1, row, col, src;
+    var src, hole = null;
     try {   // a canvas tainted by a file:// image throws here: then the built-in frame is used
-      row = g.getImageData(0, cy, S.w, 1).data;
-      col = g.getImageData(cx, 0, 1, S.h).data;
+      var data = g.getImageData(0, 0, S.w, S.h).data;
       src = c.toDataURL('image/png');
+      hole = findHole(data, S.w, S.h);
     } catch (e) { return null; }
-    var hole = null;
-    if (row[cx * 4 + 3] < 16) {
-      var x0 = cx, x1 = cx, y0 = cy, y1 = cy;
-      while (x0 > 0 && row[(x0 - 1) * 4 + 3] < 16) x0--;
-      while (x1 < S.w - 1 && row[(x1 + 1) * 4 + 3] < 16) x1++;
-      while (y0 > 0 && col[(y0 - 1) * 4 + 3] < 16) y0--;
-      while (y1 < S.h - 1 && col[(y1 + 1) * 4 + 3] < 16) y1++;
-      hole = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
-    }
     if (o.hole) hole = { x: o.hole.x * S.w, y: o.hole.y * S.h, w: o.hole.w * S.w, h: o.hole.h * S.h };
     if (!hole || hole.w < S.w * 0.1 || hole.h < S.h * 0.1) hole = { x: S.w * 0.08, y: S.h * 0.08, w: S.w * 0.84, h: S.h * 0.62 };
     return { layer: c, src: src, W: S.w, H: S.h, hole: hole };
@@ -136,19 +184,35 @@
     return frameP;
   }
 
-  /* photo (video or image) cover-fitted into the hole, the frame over it */
-  function compose(f, src, sw, sh, mirror) {
-    var c = canvas(f.W, f.H), g = c.getContext('2d'), h = f.hole;
-    g.fillStyle = '#0B0D1B';
-    g.fillRect(h.x, h.y, h.w, h.h);
-    var k = Math.max(h.w / sw, h.h / sh), cw = h.w / k, ch = h.h / k;
+  /* a photo cover-fitted into a rectangle (flipped inside it when mirrored) */
+  function cover(g, src, sw, sh, dx, dy, dw, dh, mirror) {
+    var k = Math.max(dw / sw, dh / sh), cw = dw / k, ch = dh / k;
     g.save();
     g.beginPath();
-    g.rect(h.x, h.y, h.w, h.h);
+    g.rect(dx, dy, dw, dh);
     g.clip();
-    if (mirror) { g.translate(2 * h.x + h.w, 0); g.scale(-1, 1); }
-    g.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, h.x, h.y, h.w, h.h);
+    if (mirror) { g.translate(2 * dx + dw, 0); g.scale(-1, 1); }
+    g.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, dx, dy, dw, dh);
     g.restore();
+  }
+  /* The photo under the whole frame. Layer 1 fills every pixel the frame leaves see-through outside the
+     hole (small gaps between stickers) so the saved picture has no transparent spots: a soft blur of the
+     photo itself ("blur"), or a plain colour (config.booth.gap). Layer 2 is the photo in the hole. Layer 3
+     is the frame. */
+  function compose(f, src, sw, sh, mirror, gap) {
+    var c = canvas(f.W, f.H), g = c.getContext('2d'), h = f.hole;
+    if (gap === 'blur') {
+      var b1 = canvas(48, Math.max(1, Math.round(48 * f.H / f.W))), b2 = canvas(240, Math.max(1, Math.round(240 * f.H / f.W)));
+      cover(b1.getContext('2d'), src, sw, sh, 0, 0, b1.width, b1.height, mirror);
+      b2.getContext('2d').drawImage(b1, 0, 0, b2.width, b2.height);   // two soft up-steps = a blur without ctx.filter
+      g.drawImage(b2, 0, 0, f.W, f.H);
+    } else if (gap) {
+      g.fillStyle = gap;
+      g.fillRect(0, 0, f.W, f.H);
+    }
+    g.fillStyle = '#0B0D1B';
+    g.fillRect(h.x, h.y, h.w, h.h);
+    cover(g, src, sw, sh, h.x, h.y, h.w, h.h, mirror);
     g.drawImage(f.layer, 0, 0);
     return c;
   }
@@ -170,6 +234,15 @@
     v.stream = null;
     v.video.srcObject = null;
     v.video.hidden = true;
+    v.back.srcObject = null;
+    v.back.hidden = true;
+  }
+  /* the camera on, in the hole and (blurred) behind the whole frame */
+  function showLive(v) {
+    v.video.hidden = false;
+    v.back.hidden = conf().gap !== 'blur';
+    var pl = v.back.play && !v.back.hidden ? v.back.play() : null;
+    if (pl && pl.catch) pl.catch(function () { /* ignore */ });
   }
   function cancelTimers(v) { v.timers.forEach(function (id) { BDAY.clock.cancel(id); }); v.timers = []; }
   function revoke(v) {
@@ -220,8 +293,9 @@
           v.video.onloadedmetadata = null;
           var pl = v.video.play();
           if (pl && pl.catch) pl.catch(function () { /* the picture still shows */ });
-          if (view === v && v.stream) { v.video.hidden = false; setMode(v, 'live'); }
+          if (view === v && v.stream) { showLive(v); setMode(v, 'live'); }
         };
+        v.back.srcObject = stream;
         v.video.srcObject = stream;
         v.timers.push(BDAY.clock.after(6000, function () {   // a stream that never starts
           if (view === v && v.mode === 'intro' && v.stream && !v.video.videoWidth) {
@@ -263,7 +337,7 @@
   function snap(v) {
     v.count.hidden = true;
     var vid = v.video, c;
-    try { c = compose(v.frame, vid, vid.videoWidth, vid.videoHeight, conf().mirror); } catch (err) {
+    try { c = compose(v.frame, vid, vid.videoWidth, vid.videoHeight, conf().mirror, conf().gap); } catch (err) {
       fault(err);
       stopStream(v);
       setMode(v, 'intro');
@@ -286,6 +360,7 @@
       v.result.src = url;
       v.result.hidden = false;
       v.video.hidden = true;
+      v.back.hidden = true;
       setMode(v, 'result');
       if (!BDAY.env.canDownload) note(v, 'savedIos');   // iPhone and in-app browsers: press and hold the photo
     };
@@ -328,7 +403,7 @@
         if (view !== v) return;
         try {
           v.source = 'file';
-          showResult(v, compose(f, img, img.naturalWidth, img.naturalHeight, false));
+          showResult(v, compose(f, img, img.naturalWidth, img.naturalHeight, false, conf().gap));
         } catch (err) { fault(err); setMode(v, 'intro'); note(v, 'failed'); }
       });
     };
@@ -347,13 +422,15 @@
     v.close = ui.ghost('booth.close', 'close-booth', { hidden: false });
     v.privacy = el('p', { class: 'note booth-privacy' });
     ui.text(v.privacy, 'booth.privacy');
+    v.back = el('video', { class: 'booth-back', playsinline: true, muted: true, autoplay: true, hidden: true, 'aria-hidden': 'true' });
+    v.back.muted = true;
     v.video = el('video', { class: 'booth-video', playsinline: true, muted: true, autoplay: true, hidden: true, 'aria-hidden': 'true' });
     v.video.muted = true;
     v.frameImg = el('img', { class: 'booth-frame', alt: '', 'aria-hidden': 'true', draggable: 'false' });
     v.result = el('img', { class: 'booth-result', alt: BDAY.t('booth.resultAlt') || '', hidden: true });
     v.count = el('div', { class: 'booth-count', 'aria-hidden': 'true', hidden: true });
     v.flash = el('div', { class: 'booth-flash', 'aria-hidden': 'true' });
-    v.stage = el('div', { class: 'booth-stage', hidden: true }, v.video, v.frameImg, v.result, v.count, v.flash);
+    v.stage = el('div', { class: 'booth-stage', hidden: true }, v.back, v.video, v.frameImg, v.result, v.count, v.flash);
     v.status = el('p', { class: 'note booth-status', role: 'status', hidden: true });
     v.start = ui.tape('booth.start', 'booth-start');
     v.shoot = ui.tape('booth.shoot', 'booth-shoot');
@@ -386,6 +463,8 @@
       v.frame = f;
       if (!f) { v.noCam = true; setMode(v, 'intro'); note(v, 'failed'); return f; }
       v.stage.style.setProperty('--ar', String(f.W / f.H));
+      var gap = conf().gap;
+      if (gap && gap !== 'blur') v.stage.style.background = gap;
       var pct = function (a, b) { return (a / b * 100).toFixed(3) + '%'; };
       v.video.style.left = pct(f.hole.x, f.W);
       v.video.style.top = pct(f.hole.y, f.H);
